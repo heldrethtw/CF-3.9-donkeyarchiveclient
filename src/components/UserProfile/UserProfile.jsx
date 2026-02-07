@@ -23,8 +23,7 @@ const UserProfile = ({ onProfileUpdate }) => {
         const response = await getUserProfile(user.username);
         setProfileData(response.data);
       } catch (error) {
-        console.error("Error fetching profile data:", error);
-        setError("Error fetching profile data");
+        setError(error.message || "Error fetching profile data. Please try again later.");
       }
     };
 
@@ -56,8 +55,7 @@ const UserProfile = ({ onProfileUpdate }) => {
         if (onProfileUpdate) onProfileUpdate();
       }
     } catch (err) {
-      console.error("Error updating profile:", err);
-      setError("Error updating profile");
+      setError(err.message || "Error updating profile. Please try again later.");
     } finally {
       setLoading(false);
     }

@@ -13,6 +13,7 @@ import UpdateView from "./src/components/UpdateView/UpdateView";
 import DirectorView from "./src/components/DirectorView/DirectorView";
 import GenreView from "./src/components/GenreView/GenreView";
 import MovieView from "./src/components/MovieView/MovieView";
+import FavoriteMovies from "./src/components/FavoriteMovies/FavoriteMovies";
 import { useUser } from "./UserContext";
 import LightModeDarkMode from "./src/services/LightModeDarkMode";
 import "./App.scss";
@@ -62,7 +63,7 @@ const App = () => {
             />
             <Route
               path="/favorites"
-              element={loggedIn ? <MovieView /> : <Navigate to="/login" />}
+              element={loggedIn ? <FavoriteMovies /> : <Navigate to="/login" />}
             />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>

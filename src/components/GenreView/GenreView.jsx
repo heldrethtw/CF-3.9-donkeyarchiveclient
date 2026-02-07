@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-import { Container, Form, Button, Row, Col, ListGroup } from "react-bootstrap";
+import React, { useState } from "react";
+import { Container, Form, Button, Row, Col, ListGroup, Alert } from "react-bootstrap";
+import { getGenre } from "../../services/API";
 import "./GenreView.scss";
 
-const GenreView = ({ genre }) => {
+const GenreView = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
@@ -11,14 +11,19 @@ const GenreView = ({ genre }) => {
   const handleSearch = async (e) => {
     e.preventDefault();
 
+    if (!searchTerm.trim()) {
+      setError("Please enter a genre name to search.");
+      return;
+    }
+
     try {
-      const response = await axios.get(
-        `https://donkey-archive-af41e8314602.herokuapp.com/api/movies/genres/${searchTerm}`
-      );
-      setMovies(response.data);
+      const response = await getGenre(searchTerm);
+      const data = response.data;
+      setMovies(Array.isArray(data) ? data : [data]);
+      setError("");
     } catch (err) {
-      console.error("Search Error:", err);
-      setError("Error searching for movies. Please try again later.");
+      setError(err.message || "Error searching for genre. Please try again later.");
+      setMovies([]);
     }
   };
 
@@ -40,12 +45,12 @@ const GenreView = ({ genre }) => {
               Search
             </Button>
           </Form>
+          {error && <Alert variant="danger">{error}</Alert>}
           <ListGroup>
             {movies.map((movie) => (
               <ListGroup.Item key={movie._id}>{movie.Title}</ListGroup.Item>
             ))}
           </ListGroup>
-          {error && <p>{error}</p>}
         </Col>
       </Row>
     </Container>

@@ -22,7 +22,6 @@ const UpdateView = () => {
         setProfileData(response.data);
         setError("");
       } catch (error) {
-        console.error("Error fetching profile data:", error);
         setError(error.message || "Error fetching profile data. Please try again later.");
       }
     };
@@ -46,7 +45,6 @@ const UpdateView = () => {
         navigate("/profile");
       }
     } catch (err) {
-      console.error("Error updating profile:", err);
       setError(err.message || "Error updating profile. Please try again later.");
       setSuccess("");
     }

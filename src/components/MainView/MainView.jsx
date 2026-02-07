@@ -63,20 +63,13 @@ const MainView = () => {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => navigate("/favorite-movies")}
+                onClick={() => navigate("/favorites")}
                 className="m-2"
               >
                 Favorites
               </Button>
               <Button variant="primary" onClick={handleLogout} className="m-2">
                 Logout
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => navigate("/add-favorite-movie")}
-                className="m-2"
-              >
-                Add Favorite Movie
               </Button>
               <Button
                 variant="primary"

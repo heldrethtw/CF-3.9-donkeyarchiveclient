@@ -19,7 +19,6 @@ const DirectorView = () => {
       setDirector(response.data.director);
       setError("");
     } catch (err) {
-      console.error("Search Error:", err);
       setError(err.message || "Error searching for movies. Please try again later.");
       setMovies([]);
       setDirector(null);

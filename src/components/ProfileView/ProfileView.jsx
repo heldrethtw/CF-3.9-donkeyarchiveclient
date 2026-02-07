@@ -42,7 +42,6 @@ const ProfileView = () => {
         setProfileData(response.data);
         setError("");
       } catch (error) {
-        console.error("Error fetching profile data:", error);
         setError(error.message || "Error fetching profile data. Please try again later.");
       }
     };
@@ -73,10 +72,9 @@ const ProfileView = () => {
           JSON.stringify({ ...user, ...profileData })
         );
         setShowModal(false);
-        navigate("/update");
+        navigate("/profile");
       }
     } catch (err) {
-      console.error("Error updating profile:", err);
       setError(err.message || "Error updating profile. Please try again later.");
     } finally {
       setLoading(false);
