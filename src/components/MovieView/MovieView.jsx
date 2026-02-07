@@ -27,7 +27,6 @@ const MovieView = () => {
       setMovies(Array.isArray(response.data) ? response.data : []);
       setError("");
     } catch (err) {
-      console.error("Error fetching all movies:", err);
       setError(err.message || "Error fetching all movies. Please try again later.");
     }
   };
@@ -36,11 +35,9 @@ const MovieView = () => {
     e.preventDefault();
     try {
       const response = await searchMoviesByTitle(searchTerm);
-      console.log("API response:", response.data);
       setMovies(Array.isArray(response.data) ? response.data : [response.data]);
       setError("");
     } catch (err) {
-      console.error("Search Error:", err);
       setError(err.message || "Error searching for movies. Please try again later.");
       setMovies([]);
     }
@@ -51,10 +48,8 @@ const MovieView = () => {
       setError("You must be logged in to add favorites");
       return;
     }
-    console.log("Adding favorite:", movieId);
     try {
-      const response = await addFavoriteMovie(user.username, movieId);
-      console.log("Add favorite response:", response);
+      await addFavoriteMovie(user.username, movieId);
       setMovies(
         movies.map((movie) =>
           movie._id === movieId ? { ...movie, isFavorite: true } : movie
@@ -62,11 +57,6 @@ const MovieView = () => {
       );
       setError("");
     } catch (err) {
-      console.error(
-        "Error adding favorite movie:",
-        err.response ? err.response.data : err
-      );
-      console.error("Full error object:", err);
       setError(err.message || "Error adding favorite movie. Please try again later.");
     }
   };
@@ -76,10 +66,8 @@ const MovieView = () => {
       setError("You must be logged in to remove favorites");
       return;
     }
-    console.log("Removing favorite:", movieId);
     try {
-      const response = await removeFavoriteMovie(user.username, movieId);
-      console.log("Remove favorite response:", response);
+      await removeFavoriteMovie(user.username, movieId);
       setMovies(
         movies.map((movie) =>
           movie._id === movieId ? { ...movie, isFavorite: false } : movie
@@ -87,7 +75,6 @@ const MovieView = () => {
       );
       setError("");
     } catch (err) {
-      console.error("Error removing favorite:", err);
       setError(err.message || "Error removing favorite movie. Please try again later.");
     }
   };
@@ -142,8 +129,5 @@ const MovieView = () => {
     </Container>
   );
 };
-
-
-
 
 export default MovieView;

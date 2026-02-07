@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Alert, Container, Row, Col } from "react-bootstrap";
-import { useLocation } from "react-router-dom";
+import { Alert, Container, Row, Col, ListGroup } from "react-bootstrap";
+import { useUser } from "../../../UserContext";
 import { getFavorites } from "../../services/API";
 import "./FavoriteMovies.scss";
 
@@ -8,23 +8,21 @@ const FavoriteMovies = () => {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const location = useLocation();
-  const username = new URLSearchParams(location.search).get("username");
+  const { user } = useUser();
 
   useEffect(() => {
     const fetchMovies = async () => {
-      if (!username) {
-        setError("Username is required to view favorites.");
+      if (!user?.username) {
+        setError("You must be logged in to view favorites.");
         setLoading(false);
         return;
       }
 
       try {
-        const response = await getFavorites(username);
-        setMovies(response.data);
+        const response = await getFavorites(user.username);
+        setMovies(Array.isArray(response.data) ? response.data : []);
         setError("");
       } catch (err) {
-        console.error("Error fetching favorite movies:", err);
         setError(err.message || "Error loading favorite movies. Please try again later.");
       } finally {
         setLoading(false);
@@ -32,26 +30,25 @@ const FavoriteMovies = () => {
     };
 
     fetchMovies();
-  }, [username]);
+  }, [user?.username]);
 
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
 
   return (
     <Container className="favorite-movies">
       <Row className="justify-content-md-center">
         <Col md={6}>
           <h1>Your Favorite Movies</h1>
-          {movies.length > 0 ? (
-            <ul>
-              {movies.map((movie) => (
-                <li key={movie._id}>{movie.Title}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>No favorite movies found.</p>
-          )}
           {error && <Alert variant="danger">{error}</Alert>}
+          {movies.length > 0 ? (
+            <ListGroup>
+              {movies.map((movie) => (
+                <ListGroup.Item key={movie._id}>{movie.Title}</ListGroup.Item>
+              ))}
+            </ListGroup>
+          ) : (
+            !error && <p>No favorite movies found.</p>
+          )}
         </Col>
       </Row>
     </Container>

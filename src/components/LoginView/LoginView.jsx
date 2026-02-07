@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { Form, Button, Alert, Container, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../../../UserContext";
+import { login } from "../../services/API";
 import "./LoginView.scss";
 
 const LoginView = ({ setLoggedIn }) => {
@@ -23,46 +23,14 @@ const LoginView = ({ setLoggedIn }) => {
     }
 
     try {
-      const response = await axios.post(
-        "https://donkey-archive-af41e8314602.herokuapp.com/api/auth/login",
-        { Username: username, Password: password },
-        { headers: { "Content-Type": "application/json" } }
-      );
-      if (response.status === 200) {
-        const { token, Username } = response.data;
-        localStorage.setItem("token", token);
-        setUser({ username: Username, token });
-        setLoggedIn(true);
-        setSuccess("Login successful! You are now logged in.");
-        setError("");
-        navigate("/main-view");
-      } else {
-        setError("Login failed. Please check your credentials and try again.");
-        setSuccess("");
-      }
+      const result = await login(username, password);
+      setUser({ username: result.username, token: result.token });
+      setLoggedIn(true);
+      setSuccess("Login successful! You are now logged in.");
+      setError("");
+      navigate("/");
     } catch (err) {
-      console.error("Login Error:", err);
-
-      // Extract user-friendly error message
-      let errorMessage = "Error logging in. Please try again later.";
-      if (err.response) {
-        const status = err.response.status;
-        const serverMessage = err.response.data?.message || err.response.data?.error;
-
-        if (status === 401) {
-          errorMessage = "Invalid username or password. Please try again.";
-        } else if (status === 400) {
-          errorMessage = serverMessage || "Invalid request. Please check your input.";
-        } else if (status === 500) {
-          errorMessage = "Server error. Please try again later.";
-        } else if (serverMessage) {
-          errorMessage = serverMessage;
-        }
-      } else if (err.request) {
-        errorMessage = "Network error. Please check your internet connection.";
-      }
-
-      setError(errorMessage);
+      setError(err.message || "Error logging in. Please try again later.");
       setSuccess("");
     }
   };
